@@ -27,6 +27,8 @@ Dans un terminal de la VM :
 ```bash
 cd ~/formation
 git clone https://github.com/crystalloide/MONGODB-HAZELCAST.git
+```
+```bash
 cd MONGODB-HAZELCAST
 echo 'export LAB=~/formation/MONGODB-HAZELCAST' >> ~/.bashrc
 source ~/.bashrc
@@ -38,6 +40,8 @@ Dans tous les TP, `$LAB` désigne la racine du dépôt.
 
 ```bash
 cd $LAB
+```
+```bash
 bin/verifier-vm.sh
 ```
 
@@ -50,7 +54,11 @@ sudo firewall-cmd --state                    # running
 grep -c avx2 /proc/cpuinfo                   # > 0 (MongoDB 8 exige AVX)
 /lib64/ld-linux-x86-64.so.2 --help | grep x86-64-v3
 free -h ; nproc ; df -h / /var/lib/docker
+```
+```bash
 docker version --format '{{.Server.Version}}'
+```
+```bash
 docker compose version
 id -nG                                       # doit contenir docker
 ```
@@ -67,6 +75,8 @@ patch 8.3 réellement publié pour RHEL 10, cible de la montée de patch du TP 8
 ```bash
 cd $LAB
 bin/construire-images.sh
+```
+```bash
 docker image ls 'formation/*'
 ```
 
