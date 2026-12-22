@@ -4,6 +4,7 @@ Ce kit crée, sans intervention, la VM des handlabs :
 
 - **Rocky Linux 10.3**, environnement « Server with GUI » (bureau GNOME), SELinux en mode enforcing, firewalld actif ;
 - **Bureau à distance (RDP) avec copier-coller** entre Windows et la VM, dans les deux sens (texte, images, fichiers) ;
+  attention, le texte collé de Windows vers la VM perd ses caractères non ASCII et ses `\` (voir l'étape 3) ;
 - **Docker Engine** et le plugin Compose (dépôt officiel Docker), **Visual Studio Code**, git, jq, vim, tmux ;
 - un compte stagiaire `formation`, administrateur par `sudo`, membre du groupe `docker`.
 
@@ -85,6 +86,12 @@ Déroulement (de 40 à 70 minutes au total) :
 3. L'écran de connexion GNOME s'affiche : saisir de nouveau `formation` et le mot de passe.
 4. Le copier-coller fonctionne avec Ctrl+C / Ctrl+V entre Windows et la VM ; dans le terminal GNOME,
    utiliser Ctrl+Maj+C / Ctrl+Maj+V.
+
+> **Limite constatée** : le texte collé de Windows vers la VM arrive avec ses caractères non ASCII et
+> ses barres obliques inverses convertis en séquences Unicode (`à` → `\u00e0`, `\` → `\u005c`), même
+> dans l'Éditeur de texte. Les fichiers copiés passent sans dommage. Pour coller des commandes, utiliser
+> une session SSH depuis Windows : `ssh formation@rocky-formation.mshome.net` (Terminal Windows ou
+> VS Code avec l'extension Remote - SSH).
 
 L'adresse IP de la VM peut changer quand Windows redémarre. Dans ce cas, relancer :
 
