@@ -32,7 +32,7 @@ CATALOGUE=(
 "m3|mongo|Certificat sans le bon SAN|mongo2 apparaît injoignable pour les autres membres ; les clients ne peuvent pas s'y connecter|Journaux de mongo1 (« hostname mismatch », SSLHandshakeFailed), openssl x509 -noout -ext subjectAltName sur le certificat de mongo2|Régénérer le certificat avec mongo2 dans le SAN et recréer le conteneur"
 "m4|mongo|keyFile différent sur un membre|mongo3 démarre mais n'est pas reconnu : authentification interne refusée|Journaux de mongo3 et de mongo1 (« Authentication failed », __system), comparaison des empreintes du keyFile (sha256sum)|Remonter le même keyFile sur tous les membres et recréer mongo3"
 "m5|mongo|mongod.conf invalide|mongo2 s'arrête aussitôt (code de sortie 2), absent du Replica Set|docker compose ps -a, docker compose logs mongo2 (erreur d'analyse YAML, ligne et colonne)|Corriger le fichier (tabulation interdite en YAML) et recréer mongo2"
-"m6|mongo|Versions mélangées|Aucune erreur visible : un membre est en 8.3.19, les autres en 8.3.13 (montée de patch interrompue)|db.version() et buildInfo sur chaque membre, docker compose ps (image)|Terminer la montée de patch (ou revenir en 8.3.13) de façon homogène, secondaires d'abord"
+"m6|mongo|Versions mélangées|Aucune erreur visible : un membre n'a pas la même version que les autres (montée de patch interrompue)|db.version() et buildInfo sur chaque membre, docker compose ps (image)|Terminer la montée de patch (ou revenir à la version de départ) de façon homogène, secondaires d'abord"
 "m7|mongo|Disque plein|mongo3 s'arrête brutalement pendant les écritures répliquées|docker compose logs mongo3 (« No space left on device », WiredTiger), df -h /var/lib/mongo dans le conteneur avant l'arrêt|Libérer ou agrandir l'espace disque, puis redémarrer mongo3 (il rattrape son retard par l'oplog)"
 "m8|mongo|authSource manquant dans l'application|L'application échoue en boucle : « Authentication failed »|docker compose logs appli, journaux du primaire (attr.authenticationDatabase = supervision), db.getUser(\"fusion\") dans admin|Ajouter authSource=admin à la chaîne de connexion de l'application"
 "m9|mongo|Index supprimé sous charge|Requêtes lentes, CPU des membres en hausse, journaux pleins de « Slow query »|Profiler (system.profile), currentOp, explain(\"executionStats\") : COLLSCAN au lieu d'IXSCAN|Recréer l'index { flux: 1, statut: 1, horodatage: -1 }"
@@ -94,8 +94,11 @@ inj_m5() { executer "${DC_M[@]}" -f "$O/m5-yaml.yaml" up -d mongo2; }
 rep_m5() { "${DC_M[@]}" up -d --force-recreate mongo2; }
 
 inj_m6() {   # mongo3 passe dans l'autre version que celle de mongo1
-    local v=8.3.19
-    [[ "$(docker inspect -f '{{.Config.Image}}' mongo1)" == *:8.3.19 ]] && v=8.3.13
+    local cible v
+    cible=$(cat "$R/mongo-rs/version-cible" 2>/dev/null \
+            || docker image ls formation/mongodb --format '{{.Tag}}' | sort -V | tail -1)
+    v=$cible
+    [[ "$(docker inspect -f '{{.Config.Image}}' mongo1)" == *:"$cible" ]] && v=8.3.13
     docker image inspect "formation/mongodb:$v" >/dev/null 2>&1 || { echo "Image formation/mongodb:$v absente" >&2; return 1; }
     export MONGO3_VERSION=$v
     executer "${DC_M[@]}" up -d mongo3

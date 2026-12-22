@@ -5,13 +5,14 @@
 ## Objectifs
 
 - Rendre la main proprement avec `rs.stepDown()` et maintenir un secondaire.
-- Monter de patch sans interruption : 8.3.13 vers 8.3.19, secondaires d'abord, primaire en dernier.
+- Monter de patch sans interruption : de 8.3.13 vers le dernier patch 8.3 publié, secondaires d'abord,
+  primaire en dernier.
 - Ajouter puis retirer un membre ; resynchroniser un membre à partir de zéro.
 
 Dans les conteneurs, « arrêter mongod, mettre à jour le paquet, redémarrer » devient « recréer le
 conteneur avec l'image de la nouvelle version » : les données restent dans le volume. Sur les VM
 RHEL 10 du client, les mêmes étapes se font avec `systemctl stop mongod`, `dnf install
-mongodb-org-*-8.3.19` (après avoir levé l'`exclude`), `systemctl start mongod`.
+mongodb-org-*-<version>` (après avoir levé l'`exclude`), `systemctl start mongod`.
 
 Garder le terminal de l'écriture continue ouvert pendant tout le TP :
 
@@ -45,9 +46,20 @@ docker exec toolbox-mongo mongors --eval 'rs.printSecondaryReplicationInfo()'
 mongo3 rattrape son retard par l'oplog. Si l'arrêt dure plus longtemps que la fenêtre d'oplog, le
 membre ne peut plus rattraper et doit être resynchronisé (étape 5).
 
-## 3. Montée de patch roulante 8.3.13 → 8.3.19
+## 3. Montée de patch roulante
 
-Vérifier d'abord l'état et les versions :
+La version cible est le dernier patch 8.3 publié pour RHEL 10 au moment de la construction des
+images (`bin/construire-images.sh` l'a écrite dans `mongo-rs/version-cible`) :
+
+```bash
+CIBLE=$(cat $LAB/mongo-rs/version-cible); echo "Montée de patch : 8.3.13 → $CIBLE"
+docker image ls formation/mongodb
+```
+
+> Les notes de version de MongoDB annoncent parfois un patch quelques jours avant la publication de
+> ses RPM pour une plateforme : c'est la liste du dépôt qui fait foi (`dnf list --showduplicates`).
+
+Vérifier l'état et les versions :
 
 ```bash
 docker exec toolbox-mongo mongors /formation/mongo/versions.js
@@ -66,7 +78,7 @@ EOF
 **Secondaire 1** — repérer un secondaire (`rs.status()`), par exemple mongo3 :
 
 ```bash
-sed -i 's/MONGO3_VERSION=.*/MONGO3_VERSION=8.3.19/' .env
+sed -i "s/MONGO3_VERSION=.*/MONGO3_VERSION=$CIBLE/" .env
 docker compose up -d mongo3
 docker compose ps mongo3                       # attendre « healthy »
 docker exec toolbox-mongo mongors --eval 'rs.status().members.map(m => m.name + " " + m.stateStr)'
@@ -77,7 +89,7 @@ Attendre que mongo3 soit `SECONDARY` **et** à jour avant de continuer.
 **Secondaire 2** — mongo2 :
 
 ```bash
-sed -i 's/MONGO2_VERSION=.*/MONGO2_VERSION=8.3.19/' .env
+sed -i "s/MONGO2_VERSION=.*/MONGO2_VERSION=$CIBLE/" .env
 docker compose up -d mongo2 && docker compose ps mongo2
 ```
 
@@ -85,7 +97,7 @@ docker compose up -d mongo2 && docker compose ps mongo2
 
 ```bash
 docker exec toolbox-mongo mongors --eval 'rs.stepDown(120)'
-sed -i 's/MONGO1_VERSION=.*/MONGO1_VERSION=8.3.19/' .env
+sed -i "s/MONGO1_VERSION=.*/MONGO1_VERSION=$CIBLE/" .env
 docker compose up -d mongo1 && docker compose ps mongo1
 ```
 
@@ -135,19 +147,19 @@ docker exec toolbox-mongo mongors --eval 'rs.status().members.map(m => m.name + 
 ## Résultats attendus
 
 - L'écriture continue ne s'interrompt que quelques secondes, à chaque `stepDown`.
-- Les trois membres répondent `8.3.19`, la FCV reste `8.3`.
+- Les trois membres répondent la version cible, la FCV reste `8.3`.
 - mongo4 passe par `STARTUP2` avant `SECONDARY` ; mongo3 resynchronisé retrouve 100 000 documents.
 
 ## Questions
 
 1. Pourquoi mettre à jour le primaire en dernier ?
 2. Pourquoi ajouter mongo4 avec `votes: 0` ?
-3. Comment revenir en arrière si la 8.3.19 pose problème ?
+3. Comment revenir en arrière si le nouveau patch pose problème ?
 
 <details><summary>Réponses</summary>
 
 1. Une seule élection pendant toute l'opération, au moment où on la décide (`stepDown`). Les
-   secondaires déjà en 8.3.19 ont été validés avant qu'on touche au primaire.
+   secondaires déjà mis à jour ont été validés avant qu'on touche au primaire.
 2. Pendant la synchronisation initiale, un 4e votant rend le nombre de votants pair et compte dans la
    majorité alors qu'il ne peut pas encore acquitter les écritures. On lui donne ses votes une fois
    synchronisé, ou on garde un nombre impair de votants.
@@ -159,5 +171,5 @@ docker exec toolbox-mongo mongors --eval 'rs.status().members.map(m => m.name + 
 
 ## Fin du TP
 
-Le Replica Set reste en 8.3.19 pour la suite. Pour revenir en 8.3.13 : `rm .env` puis
+Le Replica Set reste dans la version cible pour la suite. Pour revenir en 8.3.13 : `rm .env` puis
 `docker compose up -d` membre par membre, de la même façon.

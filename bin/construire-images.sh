@@ -1,11 +1,14 @@
 #!/bin/bash
 # Construit les 5 images de la formation, dans l'ordre des dépendances.
 # Usage : bin/construire-images.sh [rocky-base|mongodb|hazelcast|mancenter|toolbox ...]
-# Variables : MONGO_VERSIONS (défaut « 8.3.13 8.3.19 »), HZ_VERSION, MC_VERSION, CLC_VERSION, ROCKY_TAG
+# Variables : MONGO_BASE (8.3.13), MONGO_CIBLE (dernier patch 8.3 publié pour RHEL 10),
+#             HZ_VERSION, MC_VERSION, CLC_VERSION, ROCKY_TAG
+# La version cible de la montée de patch (TP 8) est écrite dans mongo-rs/version-cible.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-MONGO_VERSIONS="${MONGO_VERSIONS:-8.3.13 8.3.19}"
+MONGO_BASE="${MONGO_BASE:-8.3.13}"
+MONGO_CIBLE="${MONGO_CIBLE:-}"
 HZ_VERSION="${HZ_VERSION:-5.6.0}"
 MC_VERSION="${MC_VERSION:-5.12.1}"
 CLC_VERSION="${CLC_VERSION:-5.7.0}"
@@ -22,6 +25,37 @@ construire() {   # construire <image:tag> <dossier> [--build-arg ...]
     echo "=== $tag construite en $((SECONDS - debut)) s"
 }
 
+# Versions de mongodb-org-server réellement publiées dans le dépôt RHEL 10
+# (les notes de version annoncent parfois un patch avant la publication des RPM).
+versions_mongodb() {
+    docker run --rm -i formation/rocky-base:10.3 bash -c \
+        'cat > /etc/yum.repos.d/mongodb-org-8.3.repo &&
+         dnf -q --disablerepo="*" --enablerepo=mongodb-org-8.3 list --showduplicates mongodb-org-server 2>/dev/null' \
+        < natif/mongodb-org-8.3.repo \
+      | awk '/^mongodb-org-server/ {sub(/-.*/, "", $2); print $2}' | sort -uV
+}
+
+choisir_versions_mongodb() {
+    local dispo; dispo=$(versions_mongodb)
+    if [ -z "$dispo" ]; then
+        echo "Impossible de lire le dépôt MongoDB 8.3 : on tente $MONGO_BASE et ${MONGO_CIBLE:-8.3.19}" >&2
+        MONGO_CIBLE=${MONGO_CIBLE:-8.3.19}; return
+    fi
+    echo "Versions 8.3 publiées pour RHEL 10 : $(echo $dispo)"
+    if ! grep -qx "$MONGO_BASE" <<< "$dispo"; then
+        echo "ERREUR : mongodb-org-server-$MONGO_BASE absent du dépôt" >&2; exit 1
+    fi
+    local derniere; derniere=$(tail -1 <<< "$dispo")
+    if [ -n "$MONGO_CIBLE" ] && ! grep -qx "$MONGO_CIBLE" <<< "$dispo"; then
+        echo "Attention : $MONGO_CIBLE pas encore publiée pour RHEL 10, repli sur $derniere" >&2
+        MONGO_CIBLE=$derniere
+    fi
+    MONGO_CIBLE=${MONGO_CIBLE:-$derniere}
+    if [ "$MONGO_CIBLE" = "$MONGO_BASE" ]; then
+        echo "Attention : aucun patch plus récent que $MONGO_BASE ; le TP 8 n'aura pas de montée de patch" >&2
+    fi
+}
+
 for c in "${cibles[@]}"; do
     case $c in
         rocky-base)
@@ -31,9 +65,12 @@ for c in "${cibles[@]}"; do
             fi
             construire formation/rocky-base:10.3 rocky-base --build-arg "ROCKY_TAG=${ROCKY_TAG}" ;;
         mongodb)
-            for v in $MONGO_VERSIONS; do
+            choisir_versions_mongodb
+            for v in $(printf '%s\n' "$MONGO_BASE" "$MONGO_CIBLE" | sort -uV); do
                 construire "formation/mongodb:$v" mongodb --build-arg "MONGO_VERSION=$v"
-            done ;;
+            done
+            echo "$MONGO_CIBLE" > mongo-rs/version-cible
+            echo "Version cible de la montée de patch (TP 8) : $MONGO_CIBLE (mongo-rs/version-cible)" ;;
         hazelcast)
             construire "formation/hazelcast:${HZ_VERSION}" hazelcast --build-arg "HZ_VERSION=${HZ_VERSION}" ;;
         mancenter)

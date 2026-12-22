@@ -77,13 +77,14 @@ if curl -fsS -o /dev/null --max-time 10 https://github.com/; then ok "Accès à 
 if curl -sS -o /dev/null --max-time 10 https://repository.hazelcast.com/; then ok "Accès à repository.hazelcast.com"; else av "repository.hazelcast.com injoignable"; fi
 
 titre "Images et secrets de la formation"
+RACINE="$(cd "$(dirname "$0")/.." && pwd)"
+CIBLE=$(cat "$RACINE/mongo-rs/version-cible" 2>/dev/null || echo "8.3.x")
 if docker info >/dev/null 2>&1; then
-    for i in formation/rocky-base:10.3 formation/mongodb:8.3.13 formation/mongodb:8.3.19 \
+    for i in formation/rocky-base:10.3 formation/mongodb:8.3.13 "formation/mongodb:$CIBLE" \
              formation/hazelcast:5.6.0 formation/mancenter:5.12.1 formation/toolbox:latest; do
         if docker image inspect "$i" >/dev/null 2>&1; then ok "$i"; else av "$i absente : bin/construire-images.sh"; fi
     done
 fi
-RACINE="$(cd "$(dirname "$0")/.." && pwd)"
 if [ -f "$RACINE/secrets/keyfile" ]; then ok "keyFile généré"; else av "keyFile absent : bin/generer-keyfile.sh"; fi
 if [ -f "$RACINE/secrets/tls/ca.pem" ]; then ok "CA générée"; else av "Certificats absents : bin/generer-certificats.sh"; fi
 

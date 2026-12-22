@@ -3,7 +3,7 @@
 Travaux pratiques de la formation de 3 jours **« MongoDB / Hazelcast : installation sécurisée,
 haute disponibilité, exploitation et dépannage »**, pour DBA et administrateurs systèmes.
 
-- **Jours 1 et 2** : MongoDB Community **8.3.13** (montée de patch vers 8.3.19), installation native
+- **Jours 1 et 2** : MongoDB Community **8.3.13** (montée de patch vers le dernier patch 8.3 publié), installation native
   sur Rocky Linux puis Replica Set sécurisé en conteneurs.
 - **Jour 3** : Hazelcast Platform **5.6.0** Community en client-serveur, Management Center
   **5.12.1**, CLC **5.7.0**.

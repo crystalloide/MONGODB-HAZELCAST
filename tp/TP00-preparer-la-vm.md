@@ -61,7 +61,8 @@ id -nG                                       # doit contenir docker
 ## 4. Construire les images
 
 Les 5 images partent de `rockylinux/rockylinux:10.3`. La construction télécharge les paquets
-(compter 10 à 15 minutes la première fois) :
+(compter 10 à 15 minutes la première fois). Pour MongoDB, le script construit la 8.3.13 et le dernier
+patch 8.3 réellement publié pour RHEL 10, cible de la montée de patch du TP 8 :
 
 ```bash
 cd $LAB
@@ -72,7 +73,7 @@ docker image ls 'formation/*'
 | Image | Contenu | Utilisée par |
 |---|---|---|
 | `formation/rocky-base:10.3` | Rocky Linux 10.3 + outils d'administration | toutes les images |
-| `formation/mongodb:8.3.13` et `:8.3.19` | `mongodb-org-server` par RPM, point d'entrée sans systemd | stack mongo-rs |
+| `formation/mongodb:8.3.13` et `:<dernier patch>` | `mongodb-org-server` par RPM, point d'entrée sans systemd | stack mongo-rs |
 | `formation/hazelcast:5.6.0` | OpenJDK 21 + Hazelcast 5.6.0 Community | stack hz-cluster |
 | `formation/mancenter:5.12.1` | Management Center 5.12.1 | stack hz-cluster |
 | `formation/toolbox` | mongosh, outils MongoDB, CLC 5.7.0, client de charge Java | toutes les stacks |

@@ -120,7 +120,7 @@ le pare-feu et `net.bindIp`, doivent être ouvertes toutes les deux. On le fera 
 
 <details><summary>Réponses</summary>
 
-1. dnf installerait le dernier patch 8.3 (8.3.19 ou plus) sur un seul serveur, hors procédure de
+1. dnf installerait le dernier patch 8.3 publié sur un seul serveur, hors procédure de
    montée de version roulante (TP 8). Sur un Replica Set, chaque montée de version se planifie.
 2. Principe du moindre privilège : le service ne peut pas ouvrir de session, et une faille dans
    mongod ne donne pas un compte interactif.

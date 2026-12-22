@@ -3,7 +3,7 @@
 #   docker compose --profile extra up -d mongo4     4e membre (TP 8)
 #   docker compose --profile appli up -d appli      application simulée (TP 10 et 11)
 # Prérequis : bin/generer-keyfile.sh et bin/generer-certificats.sh
-# Version d'un membre : MONGO1_VERSION=8.3.19 docker compose up -d mongo1
+# Version d'un membre : MONGO1_VERSION=$(cat version-cible) docker compose up -d mongo1
 name: mongo-rs
 
 x-mongod: &mongod
