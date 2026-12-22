@@ -21,7 +21,7 @@ sudo cp $LAB/natif/mongodb-org-8.3.repo /etc/yum.repos.d/
 sudo dnf makecache --repo mongodb-org-8.3
 ```
 ```bash
-dnf list --showduplicates mongodb-org-server | tail -5
+dnf list --showduplicates --disableexcludes=main mongodb-org-server | tail -5
 ```
 
 > La clé GPG `server-8.0.asc` signe aussi les paquets 8.3 : MongoDB garde la même clé pour toute la
@@ -31,7 +31,7 @@ dnf list --showduplicates mongodb-org-server | tail -5
 
 ```bash
 V=8.3.13
-sudo dnf install -y mongodb-org-$V mongodb-org-database-$V mongodb-org-server-$V mongodb-org-mongos-$V mongodb-org-tools-$V mongodb-mongosh
+sudo dnf install -y --disableexcludes=main mongodb-org-$V mongodb-org-database-$V mongodb-org-server-$V mongodb-org-mongos-$V mongodb-org-tools-$V mongodb-mongosh
 ```
 ```bash
 mongod --version
@@ -43,11 +43,15 @@ mongosh --version
 Verrouiller la version (sinon un `dnf upgrade` installerait le dernier patch 8.3) :
 
 ```bash
-echo 'exclude=mongodb-org,mongodb-org-database,mongodb-org-server,mongodb-mongosh,mongodb-org-mongos,mongodb-org-tools' | sudo tee -a /etc/dnf/dnf.conf
+grep -q '^exclude=mongodb-org' /etc/dnf/dnf.conf || echo 'exclude=mongodb-org,mongodb-org-database,mongodb-org-server,mongodb-mongosh,mongodb-org-mongos,mongodb-org-tools' | sudo tee -a /etc/dnf/dnf.conf
 ```
 ```bash
 sudo dnf upgrade --assumeno | grep -i mongo || echo "Aucune mise à jour MongoDB proposée"
 ```
+
+> L'`exclude` masque les paquets à **toutes** les commandes dnf, installation comprise
+> (« Toutes les correspondances ont été filtrées »). Pour installer ou monter de version
+> volontairement, ajouter `--disableexcludes=main` à la commande, comme à l'étape 2.
 
 ## 3. Explorer l'installation
 

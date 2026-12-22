@@ -12,7 +12,7 @@
 Dans les conteneurs, « arrêter mongod, mettre à jour le paquet, redémarrer » devient « recréer le
 conteneur avec l'image de la nouvelle version » : les données restent dans le volume. Sur les VM
 RHEL 10 du client, les mêmes étapes se font avec `systemctl stop mongod`, `dnf install
-mongodb-org-*-<version>` (après avoir levé l'`exclude`), `systemctl start mongod`.
+mongodb-org-*-<version> --disableexcludes=main` (l'`exclude` du TP 1 bloque sinon le paquet), `systemctl start mongod`.
 
 Garder le terminal de l'écriture continue ouvert pendant tout le TP :
 
