@@ -1,4 +1,4 @@
-# TP 1 — Installer MongoDB 8.3.13 sur Rocky Linux
+## TP 1 - Installer MongoDB 8.3.13 sur Rocky Linux
 
 **Durée** : 45 min · **Jour 1** · **Environnement** : VM, installation native · **Point du programme** : installation sur Rocky Linux et RHEL 10
 
@@ -13,8 +13,14 @@
 
 ```bash
 cat $LAB/natif/mongodb-org-8.3.repo
+```
+```bash
 sudo cp $LAB/natif/mongodb-org-8.3.repo /etc/yum.repos.d/
+```
+```bash
 sudo dnf makecache --repo mongodb-org-8.3
+```
+```bash
 dnf list --showduplicates mongodb-org-server | tail -5
 ```
 
@@ -27,7 +33,11 @@ dnf list --showduplicates mongodb-org-server | tail -5
 V=8.3.13
 sudo dnf install -y mongodb-org-$V mongodb-org-database-$V mongodb-org-server-$V \
      mongodb-org-mongos-$V mongodb-org-tools-$V mongodb-mongosh
+```
+```bash
 mongod --version
+```
+```bash
 mongosh --version
 ```
 
@@ -36,6 +46,8 @@ Verrouiller la version (sinon un `dnf upgrade` installerait le dernier patch 8.3
 ```bash
 echo 'exclude=mongodb-org,mongodb-org-database,mongodb-org-server,mongodb-mongosh,mongodb-org-mongos,mongodb-org-tools' \
   | sudo tee -a /etc/dnf/dnf.conf
+```
+```bash
 sudo dnf upgrade --assumeno | grep -i mongo || echo "Aucune mise à jour MongoDB proposée"
 ```
 
@@ -44,9 +56,15 @@ sudo dnf upgrade --assumeno | grep -i mongo || echo "Aucune mise à jour MongoDB
 ```bash
 rpm -qa 'mongodb*'
 rpm -ql mongodb-org-server
+```
+```bash
 getent passwd mongod                      # utilisateur de service, sans shell
 systemctl cat mongod                      # unité systemd fournie par le paquet
+```
+```bash
 cat /etc/mongod.conf                      # configuration par défaut
+```
+```bash
 ls -ldZ /var/lib/mongo /var/log/mongodb   # contextes SELinux mongod_var_lib_t / mongod_log_t
 ```
 
@@ -56,9 +74,17 @@ Repérer dans l'unité : l'utilisateur, `LimitNOFILE`, `LimitNPROC`, le fichier 
 
 ```bash
 sudo systemctl enable --now mongod
+```
+```bash
 systemctl status mongod --no-pager
+```
+```bash
 sudo ss -ltnp | grep 27017                # écoute sur 127.0.0.1 seulement
+```
+```bash
 ps -o user,pid,rss,args -C mongod
+```
+```bash
 ps -eZ | grep mongod                      # domaine SELinux mongod_t
 ```
 
@@ -66,6 +92,8 @@ ps -eZ | grep mongod                      # domaine SELinux mongod_t
 
 ```bash
 mongosh --quiet --eval 'db.adminCommand({ getLog: "startupWarnings" }).log.forEach(l => print(JSON.parse(l).msg))'
+```
+```bash
 sudo tail -n 50 /var/log/mongodb/mongod.log | jq -c '{t: .t["$date"], s: .s, c: .c, msg: .msg}'
 ```
 
