@@ -1,4 +1,4 @@
-## MONGODB-HAZELCAST — handlabs de la formation MongoDB & Hazelcast
+## MONGODB-HAZELCAST : TPs de la formation MongoDB & Hazelcast
 
 Travaux pratiques de la formation de 3 jours **« MongoDB / Hazelcast : installation sécurisée,
 haute disponibilité, exploitation et dépannage »**, pour DBA et administrateurs systèmes.
