@@ -96,11 +96,13 @@ fichiers copiés passent sans dommage.
 
 Cause : la bibliothèque WinPR de FreeRDP 3 traite le format `text/plain` comme de l'ASCII avec
 séquences `\uXXXX` hors de Windows, et `gnome-remote-desktop` lui demande ce format pour convertir le
-texte reçu de Windows. Le script `corriger-presse-papiers-rdp.sh` reconstruit le paquet
-`gnome-remote-desktop` de la VM en demandant le format UTF-8 (`text/plain;charset=utf-8`), l'installe
-et le verrouille (`dnf versionlock`) pour qu'une mise à jour ne l'écrase pas.
+texte reçu de Windows. Le script `corriger-presse-papiers-rdp.sh` compile une petite bibliothèque
+(`/usr/local/lib64/libgrd-presse-papiers-utf8.so`) et la fait précharger (`LD_PRELOAD`, surcharges
+systemd) par les services de `gnome-remote-desktop` : elle remplace la demande `text/plain` par le
+format UTF-8 de WinPR, `text/plain;charset=utf-8`. Aucun paquet n'est modifié, les mises à jour restent
+possibles.
 
-Sur la VM, depuis le dépôt des TP (une seule fois, environ 10 minutes) :
+Sur la VM, depuis le dépôt des TP (une seule fois, une minute) :
 
 ```bash
 cd ~/formation/MONGODB-HAZELCAST
@@ -108,12 +110,8 @@ vm-hyperv/corriger-presse-papiers-rdp.sh
 sudo systemctl reboot
 ```
 
-Le paquet construit est copié dans le dossier personnel (`~/gnome-remote-desktop-*.formation1.*.rpm`).
-Sur les autres VM de même version, il suffit de l'installer :
-`vm-hyperv/corriger-presse-papiers-rdp.sh ~/gnome-remote-desktop-<version>.formation1.x86_64.rpm`.
-
-Après une mise à jour de `gnome-remote-desktop` (`sudo dnf versionlock delete gnome-remote-desktop`,
-puis `sudo dnf upgrade`), relancer le script.
+Après le redémarrage, rouvrir le Bureau à distance, puis vérifier :
+`vm-hyperv/corriger-presse-papiers-rdp.sh --verifier`. Pour retirer le correctif : `--annuler`.
 
 L'adresse IP de la VM peut changer quand Windows redémarre. Dans ce cas, relancer :
 
