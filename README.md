@@ -16,11 +16,19 @@ Sur la VM (créée avec le kit [`vm-hyperv/`](vm-hyperv/LISEZMOI.md)), dans un t
 
 ```bash
 cd ~/formation
+rm -Rf ~/formation/MONGODB-HAZELCAST
+```
+```bash
 git clone https://github.com/crystalloide/MONGODB-HAZELCAST.git
+```
+```bash
 cd MONGODB-HAZELCAST
 echo 'export LAB=~/formation/MONGODB-HAZELCAST' >> ~/.bashrc && source ~/.bashrc
-
+```
+```bash
 bin/verifier-vm.sh            # prérequis de la VM
+```
+```bash
 bin/construire-images.sh      # 5 images Rocky Linux 10.3 (10 à 15 min)
 ```
 
