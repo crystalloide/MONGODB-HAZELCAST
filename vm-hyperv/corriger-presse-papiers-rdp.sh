@@ -51,10 +51,14 @@ sudo dnf -y install rpm-build dnf-plugins-core
 rm -rf -- "${TRAVAIL:?}"
 mkdir -p "$TRAVAIL" && cd "$TRAVAIL"
 VR=$(rpm -q --qf '%{VERSION}-%{RELEASE}' gnome-remote-desktop)
-dnf download --source "gnome-remote-desktop-$VR" || dnf download --source gnome-remote-desktop
+# Dépôts sources de Rocky uniquement : les dépôts tiers (Docker, VS Code) n'ont pas de sources pour RHEL 10
+SOURCES_ROCKY=(--disablerepo='*' --enablerepo=baseos --enablerepo=appstream --enablerepo=crb
+               --setopt='*.skip_if_unavailable=1')
+dnf download --source "${SOURCES_ROCKY[@]}" "gnome-remote-desktop-$VR" \
+  || dnf download --source "${SOURCES_ROCKY[@]}" gnome-remote-desktop
 SRPM=$(ls gnome-remote-desktop-*.src.rpm | head -1)
 echo "Paquet source : $SRPM"
-sudo dnf -y builddep --enablerepo=crb "./$SRPM"
+sudo dnf -y builddep --enablerepo=crb --setopt='*.skip_if_unavailable=1' "./$SRPM"
 rpm -i --define "_topdir $TRAVAIL" "./$SRPM" 2>/dev/null
 
 # 2. Correctif : « text/plain » -> « text/plain;charset=utf-8 » dans les conversions WinPR
