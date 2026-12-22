@@ -1,4 +1,4 @@
-## TP 00 *Préparer la VM*
+## TP00 - *Préparer la VM*
 
 **Durée** : 30 min · **Jour 1** · **Environnement** : VM Rocky Linux 10.3 · **Point du programme** : environnement de TP
 
