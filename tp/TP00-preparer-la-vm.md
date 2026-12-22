@@ -12,16 +12,15 @@
 
 La VM a été créée avec le kit Hyper-V (`Creer-VM-Formation.ps1`). Depuis Windows :
 
-- **Terminal par SSH** (Terminal Windows ou PowerShell) : `ssh formation@rocky-formation.mshome.net`.
-  C'est là qu'on colle les commandes des TP.
-- **VS Code** : extension *Remote - SSH*, hôte `formation@rocky-formation.mshome.net` : terminal et
-  édition des fichiers de configuration dans la même fenêtre.
 - **Bureau à distance** : double-cliquer sur le fichier `rocky-formation.rdp` posé sur le Bureau
-  (utilisateur `formation`), pour le bureau GNOME et le copier-coller de **fichiers**.
+  (utilisateur `formation`). Le copier-coller fonctionne dans les deux sens, fichiers compris.
+- **SSH** (Terminal Windows ou PowerShell) : `ssh formation@rocky-formation.mshome.net`
+- **VS Code** : extension *Remote - SSH*, hôte `formation@rocky-formation.mshome.net`.
 
-> **Coller les commandes par SSH, pas par le Bureau à distance.** Le presse-papiers RDP convertit le
-> texte collé de Windows vers la VM : `\` arrive sous la forme `\u005c` et `à` sous la forme `\u00e0`,
-> ce qui casse les commandes. Les fichiers copiés passent sans dommage.
+> **Texte collé abîmé ?** Si `mise à jour \ test`, copié sous Windows, arrive dans la VM sous la forme
+> `mise \u00e0 jour \u005c test`, le paquet `gnome-remote-desktop` de la VM n'est pas encore corrigé :
+> lancer `vm-hyperv/corriger-presse-papiers-rdp.sh` (après l'étape 2), puis redémarrer la VM.
+> En attendant, coller les commandes dans une session SSH.
 
 > Le nom `rocky-formation.mshome.net` est fourni par le commutateur « Default Switch » d'Hyper-V.
 > Si le nom ne répond pas, utiliser l'IP affichée par `hostname -I` dans la VM.

@@ -4,7 +4,7 @@ Ce kit crée, sans intervention, la VM des handlabs :
 
 - **Rocky Linux 10.3**, environnement « Server with GUI » (bureau GNOME), SELinux en mode enforcing, firewalld actif ;
 - **Bureau à distance (RDP) avec copier-coller** entre Windows et la VM, dans les deux sens (texte, images, fichiers) ;
-  attention, le texte collé de Windows vers la VM perd ses caractères non ASCII et ses `\` (voir l'étape 3) ;
+  le texte collé de Windows vers la VM demande le correctif `corriger-presse-papiers-rdp.sh` (voir l'étape 3) ;
 - **Docker Engine** et le plugin Compose (dépôt officiel Docker), **Visual Studio Code**, git, jq, vim, tmux ;
 - un compte stagiaire `formation`, administrateur par `sudo`, membre du groupe `docker`.
 
@@ -17,6 +17,7 @@ MongoDB et Hazelcast ne sont **pas** préinstallés : leur installation fait l'o
 | `Creer-VM-Formation.ps1` | Crée la VM, lance l'installation automatique, attend le premier démarrage, crée le raccourci RDP |
 | `Connecter-VM.ps1` | Retrouve l'adresse IP de la VM, met à jour le raccourci RDP du Bureau et ouvre la connexion |
 | `ks/rocky10-formation.ks` | Fichier kickstart : installation automatique de Rocky Linux et préparation de la VM |
+| `corriger-presse-papiers-rdp.sh` | À lancer dans la VM : corrige le texte collé de Windows vers la VM (Bureau à distance) |
 
 ## Prérequis sur le PC Windows
 
@@ -87,11 +88,32 @@ Déroulement (de 40 à 70 minutes au total) :
 4. Le copier-coller fonctionne avec Ctrl+C / Ctrl+V entre Windows et la VM ; dans le terminal GNOME,
    utiliser Ctrl+Maj+C / Ctrl+Maj+V.
 
-> **Limite constatée** : le texte collé de Windows vers la VM arrive avec ses caractères non ASCII et
-> ses barres obliques inverses convertis en séquences Unicode (`à` → `\u00e0`, `\` → `\u005c`), même
-> dans l'Éditeur de texte. Les fichiers copiés passent sans dommage. Pour coller des commandes, utiliser
-> une session SSH depuis Windows : `ssh formation@rocky-formation.mshome.net` (Terminal Windows ou
-> VS Code avec l'extension Remote - SSH).
+### Corriger le texte collé de Windows vers la VM
+
+Sans correctif, le texte collé arrive avec ses caractères non ASCII et ses barres obliques inverses
+écrits en séquences Unicode (`à` → `\u00e0`, `\` → `\u005c`), dans toutes les applications. Les
+fichiers copiés passent sans dommage.
+
+Cause : la bibliothèque WinPR de FreeRDP 3 traite le format `text/plain` comme de l'ASCII avec
+séquences `\uXXXX` hors de Windows, et `gnome-remote-desktop` lui demande ce format pour convertir le
+texte reçu de Windows. Le script `corriger-presse-papiers-rdp.sh` reconstruit le paquet
+`gnome-remote-desktop` de la VM en demandant le format UTF-8 (`text/plain;charset=utf-8`), l'installe
+et le verrouille (`dnf versionlock`) pour qu'une mise à jour ne l'écrase pas.
+
+Sur la VM, depuis le dépôt des TP (une seule fois, environ 10 minutes) :
+
+```bash
+cd ~/formation/MONGODB-HAZELCAST
+vm-hyperv/corriger-presse-papiers-rdp.sh
+sudo systemctl reboot
+```
+
+Le paquet construit est copié dans le dossier personnel (`~/gnome-remote-desktop-*.formation1.*.rpm`).
+Sur les autres VM de même version, il suffit de l'installer :
+`vm-hyperv/corriger-presse-papiers-rdp.sh ~/gnome-remote-desktop-<version>.formation1.x86_64.rpm`.
+
+Après une mise à jour de `gnome-remote-desktop` (`sudo dnf versionlock delete gnome-remote-desktop`,
+puis `sudo dnf upgrade`), relancer le script.
 
 L'adresse IP de la VM peut changer quand Windows redémarre. Dans ce cas, relancer :
 
