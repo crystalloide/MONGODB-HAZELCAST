@@ -1,0 +1,10 @@
+# TP 15 : tas réduit sur les trois membres.
+#   HZ_XMX=192m docker compose -f compose.yaml -f compose.tp15-tas.yaml up -d hz1 hz2 hz3
+x-java: &java
+  JAVA_OPTS: >-
+    -Xms${HZ_XMX:-192m} -Xmx${HZ_XMX:-192m} -XX:+UseG1GC
+    -Xlog:gc*:file=/var/log/hazelcast/gc.log:time,uptime,level,tags:filesize=20m,filecount=5
+services:
+  hz1: { environment: *java }
+  hz2: { environment: *java }
+  hz3: { environment: *java }

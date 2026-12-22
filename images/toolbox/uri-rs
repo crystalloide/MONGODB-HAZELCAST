@@ -1,0 +1,10 @@
+#!/bin/bash
+# Affiche la chaîne de connexion du Replica Set rs0 pour les outils MongoDB.
+#   mongodump --uri "$(uri-rs)" ...        mongostat --uri "$(uri-rs)" --discover
+# Mêmes variables que mongors : MONGO_UTILISATEUR, MONGO_MDP, MONGO_AUTHDB, MONGO_HOTES, MONGO_CA
+U="${MONGO_UTILISATEUR:-${MONGO_ADMIN:-admin}}"
+P="${MONGO_MDP:-${MONGO_ADMIN_MDP:-Formation2027}}"
+A="${MONGO_AUTHDB:-admin}"
+H="${MONGO_HOTES:-mongo1:27017,mongo2:27017,mongo3:27017}"
+CA="${MONGO_CA:-/formation/secrets/tls/ca.pem}"
+echo "mongodb://${U}:${P}@${H}/?replicaSet=rs0&authSource=${A}&tls=true&tlsCAFile=${CA}"

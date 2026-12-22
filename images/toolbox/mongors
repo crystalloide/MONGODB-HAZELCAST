@@ -1,0 +1,11 @@
+#!/bin/bash
+# mongosh connecté au Replica Set rs0 (TLS + authentification).
+#   mongors                      -> administrateur (MONGO_ADMIN / MONGO_ADMIN_MDP)
+#   MONGO_UTILISATEUR=fusion MONGO_MDP=... MONGO_AUTHDB=fusion mongors
+#   mongors --eval 'rs.status().ok'
+U="${MONGO_UTILISATEUR:-${MONGO_ADMIN:-admin}}"
+P="${MONGO_MDP:-${MONGO_ADMIN_MDP:-Formation2027}}"
+A="${MONGO_AUTHDB:-admin}"
+H="${MONGO_HOTES:-mongo1:27017,mongo2:27017,mongo3:27017}"
+CA="${MONGO_CA:-/formation/secrets/tls/ca.pem}"
+exec mongosh --quiet "mongodb://${U}:${P}@${H}/?replicaSet=rs0&authSource=${A}&tls=true&tlsCAFile=${CA}" "$@"

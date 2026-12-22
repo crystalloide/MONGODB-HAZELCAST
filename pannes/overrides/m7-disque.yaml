@@ -1,0 +1,10 @@
+# Panne m7 : données de mongo3 sur un petit système de fichiers (tmpfs de 300 Mo)
+services:
+  mongo3:
+    volumes: !override
+      - ./conf/mongod.conf:/etc/mongod.conf:ro,z
+      - ../secrets/keyfile:/secrets/keyfile:ro,z
+      - ../secrets/tls/ca.pem:/secrets/ca.pem:ro,z
+      - ../secrets/tls/mongo3.pem:/secrets/server.pem:ro,z
+    tmpfs:
+      - /var/lib/mongo:size=300m,mode=0755

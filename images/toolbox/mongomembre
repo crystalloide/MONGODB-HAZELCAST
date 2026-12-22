@@ -1,0 +1,10 @@
+#!/bin/bash
+# mongosh connecté directement à un membre (directConnection), quel que soit son état.
+#   mongomembre mongo3 --eval 'db.hello().secondary'
+#   MONGO_UTILISATEUR=monitoring MONGO_MDP=Monitoring2027 mongomembre mongo2
+M="${1:?Usage : mongomembre <mongo1|mongo2|mongo3|mongo4> [options mongosh]}"; shift
+U="${MONGO_UTILISATEUR:-${MONGO_ADMIN:-admin}}"
+P="${MONGO_MDP:-${MONGO_ADMIN_MDP:-Formation2027}}"
+A="${MONGO_AUTHDB:-admin}"
+CA="${MONGO_CA:-/formation/secrets/tls/ca.pem}"
+exec mongosh --quiet "mongodb://${U}:${P}@${M}:27017/?authSource=${A}&tls=true&tlsCAFile=${CA}&directConnection=true" "$@"

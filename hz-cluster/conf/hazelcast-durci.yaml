@@ -1,0 +1,88 @@
+# Configuration durcie des membres (TP 17), avec les moyens de l'édition Community :
+#  - réseau des membres séparé du réseau des clients (advanced-network) ;
+#  - écoute limitée à une interface par usage (bind.any: false) ;
+#  - Management Center restreint (pas de console ni de scripts, adresse de confiance) ;
+#  - filtre de désérialisation Java activé.
+# Authentification, TLS et rôles restent réservés à l'édition Enterprise.
+hazelcast:
+  cluster-name: formation
+
+  properties:
+    hazelcast.phone.home.enabled: false
+    hazelcast.socket.bind.any: false
+    hazelcast.max.no.heartbeat.seconds: 15
+    hazelcast.merge.first.run.delay.seconds: 30
+    hazelcast.merge.next.run.delay.seconds: 30
+
+  advanced-network:
+    enabled: true
+    join:
+      auto-detection:
+        enabled: false
+      multicast:
+        enabled: false
+      tcp-ip:
+        enabled: true
+        member-list:              # alias définis uniquement sur le réseau hz-membres
+          - hz1-membre:5702
+          - hz2-membre:5702
+          - hz3-membre:5702
+    # Trafic entre membres : port 5702, réseau hz-membres (interne, sans accès extérieur)
+    member-server-socket-endpoint-config:
+      port:
+        port: 5702
+        auto-increment: false
+      interfaces:
+        enabled: true
+        interfaces:
+          - 172.28.1.*
+    # Clients (Axway Fusion, CLC, Management Center) : port 5701, réseau hz-clients
+    client-server-socket-endpoint-config:
+      port:
+        port: 5701
+        auto-increment: false
+      interfaces:
+        enabled: true
+        interfaces:
+          - 172.28.2.*
+
+  management-center:
+    console-enabled: false        # pas de console d'exécution de commandes
+    scripting-enabled: false      # pas d'exécution de scripts sur les membres
+    data-access-enabled: false    # le Management Center ne lit plus les entrées des maps
+    trusted-interfaces:           # seul ce Management Center peut agir sur le cluster
+      - 172.28.2.20
+
+  serialization:
+    java-serialization-filter:
+      defaults-disabled: false    # liste noire par défaut des classes dangereuses
+
+  jet:
+    enabled: true
+
+  split-brain-protection:
+    protection-2-membres:
+      enabled: true
+      minimum-cluster-size: 2
+      protect-on: READ_WRITE
+
+  map:
+    default:
+      backup-count: 1
+    sessions:
+      backup-count: 1
+      time-to-live-seconds: 60
+      eviction:
+        eviction-policy: LRU
+        max-size-policy: PER_NODE
+        size: 10000
+    commandes:
+      backup-count: 1
+      split-brain-protection-ref: protection-2-membres
+      merge-policy:
+        class-name: com.hazelcast.spi.merge.PutIfAbsentMergePolicy
+
+  queue:
+    evenements:
+      backup-count: 1
+      max-size: 100000

@@ -1,0 +1,7 @@
+.git
+secrets
+pannes/etat
+datasets/*.json
+datasets/*.ndjson
+sauvegardes
+*.tar

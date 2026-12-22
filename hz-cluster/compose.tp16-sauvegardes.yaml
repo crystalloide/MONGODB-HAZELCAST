@@ -1,0 +1,9 @@
+# TP 16 : deux sauvegardes synchrones par partition (survit à la perte simultanée de 2 membres).
+#   docker compose -f compose.yaml -f compose.tp16-sauvegardes.yaml up -d --force-recreate hz1 hz2 hz3
+x-env: &env
+  HZ_MAP_DEFAULT_BACKUPCOUNT: "2"
+  HZ_QUEUE_EVENEMENTS_BACKUPCOUNT: "2"
+services:
+  hz1: { environment: *env }
+  hz2: { environment: *env }
+  hz3: { environment: *env }

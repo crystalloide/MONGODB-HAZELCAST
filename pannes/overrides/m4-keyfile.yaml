@@ -1,0 +1,5 @@
+# Panne m4 : keyFile différent sur mongo3
+services:
+  mongo3:
+    volumes:
+      - ../pannes/etat/keyfile-autre:/secrets/keyfile:ro,z

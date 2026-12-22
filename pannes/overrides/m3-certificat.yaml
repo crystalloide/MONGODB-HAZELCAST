@@ -1,0 +1,5 @@
+# Panne m3 : certificat de mongo2 sans le bon nom dans le SAN
+services:
+  mongo2:
+    volumes:
+      - ../pannes/etat/mongo2-mauvais-san.pem:/secrets/server.pem:ro,z

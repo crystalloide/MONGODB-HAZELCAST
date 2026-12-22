@@ -1,0 +1,11 @@
+# Secrets générés sur chaque VM (jamais dans le dépôt)
+secrets/
+# État des pannes injectées
+pannes/etat/
+# Jeux de données générés
+datasets/*.json
+datasets/*.ndjson
+# Sauvegardes des TP
+sauvegardes/
+# Images exportées
+*.tar

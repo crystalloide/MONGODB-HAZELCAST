@@ -1,0 +1,25 @@
+# Membre Hazelcast natif de la VM (TP 12), installé par RPM.
+# Copier dans /etc/hazelcast/hazelcast.yaml (voir natif/hazelcast.service.d/formation.conf).
+hazelcast:
+  cluster-name: natif
+  properties:
+    hazelcast.phone.home.enabled: false
+  network:
+    port:
+      port: 5701
+      auto-increment: false
+    join:
+      auto-detection:
+        enabled: false
+      multicast:
+        enabled: false
+      tcp-ip:
+        enabled: true
+        member-list:
+          - 127.0.0.1:5701
+    interfaces:
+      enabled: true
+      interfaces:
+        - 127.0.0.1
+  jet:
+    enabled: true

@@ -1,0 +1,8 @@
+#!/bin/bash
+# Client de charge Hazelcast (voir java/Charge.java).
+#   charge map <nom> <nombre> [taille]   |   charge queue <nom> <nombre>
+#   charge compte <map|queue> <nom>      |   charge continu <nom> [taille]
+# shellcheck disable=SC2086  # CHARGE_JAVA_OPTS : plusieurs options séparées par des espaces
+exec java -Dhazelcast.logging.type=none -Dstdout.encoding=UTF-8 \
+     ${CHARGE_JAVA_OPTS:-} \
+     -cp "/opt/formation/classes:/opt/hazelcast/lib/*" Charge "$@"

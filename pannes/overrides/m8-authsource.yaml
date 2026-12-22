@@ -1,0 +1,5 @@
+# Panne m8 : chaîne de connexion de l'application sans authSource
+services:
+  appli:
+    environment:
+      APP_URI: "mongodb://fusion:${FUSION_MDP:-Fusion2027}@mongo1:27017,mongo2:27017,mongo3:27017/supervision?replicaSet=rs0&tls=true&tlsCAFile=/formation/secrets/tls/ca.pem"

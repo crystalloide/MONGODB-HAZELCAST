@@ -1,0 +1,5 @@
+# Panne m5 : mongod.conf invalide sur mongo2
+services:
+  mongo2:
+    volumes:
+      - ../pannes/fichiers/mongod-casse.conf:/etc/mongod.conf:ro,z

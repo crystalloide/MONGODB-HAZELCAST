@@ -1,0 +1,7 @@
+# Panne h4 : tas de hz1 réduit à 128 Mo
+services:
+  hz1:
+    environment:
+      JAVA_OPTS: >-
+        -Xms128m -Xmx128m -XX:+UseG1GC
+        -Xlog:gc*:file=/var/log/hazelcast/gc.log:time,uptime,level,tags:filesize=20m,filecount=5

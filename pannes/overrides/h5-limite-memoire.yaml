@@ -1,0 +1,5 @@
+# Panne h5 : limite mémoire du conteneur hz2 inférieure au tas de la JVM
+services:
+  hz2:
+    mem_limit: 300m
+    memswap_limit: 300m

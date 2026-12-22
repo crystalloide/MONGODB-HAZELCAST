@@ -1,0 +1,114 @@
+# Stack hz-durci (TP 17) : mêmes membres, réseaux séparés.
+#   hz-membres (172.28.1.0/24, interne) : trafic entre membres, port 5702
+#   hz-clients (172.28.2.0/24)          : clients, Management Center, toolbox, port 5701
+# Arrêter d'abord la stack hz-cluster :  docker compose down
+#   docker compose -f compose-durci.yaml up -d
+#   docker compose -f compose-durci.yaml --profile intrus up -d hz-intrus
+name: hz-durci
+
+x-membre: &membre
+  image: formation/hazelcast:5.6.0
+  restart: "no"
+  environment:
+    TZ: Europe/Paris
+    JAVA_OPTS: >-
+      -Xms512m -Xmx512m -XX:+UseG1GC
+      -Xlog:gc*:file=/var/log/hazelcast/gc.log:time,uptime,level,tags:filesize=20m,filecount=5
+
+services:
+  hz1:
+    <<: *membre
+    container_name: hz1
+    hostname: hz1
+    volumes:
+      - ./conf/hazelcast-durci.yaml:/etc/hazelcast/hazelcast.yaml:ro,z
+    networks:
+      hz-membres: { ipv4_address: 172.28.1.11, aliases: [hz1-membre] }
+      hz-clients: { ipv4_address: 172.28.2.11 }
+    healthcheck:
+      test: ["CMD-SHELL", "echo > /dev/tcp/172.28.2.11/5701"]
+      interval: 10s
+      start_period: 20s
+
+  hz2:
+    <<: *membre
+    container_name: hz2
+    hostname: hz2
+    volumes:
+      - ./conf/hazelcast-durci.yaml:/etc/hazelcast/hazelcast.yaml:ro,z
+    networks:
+      hz-membres: { ipv4_address: 172.28.1.12, aliases: [hz2-membre] }
+      hz-clients: { ipv4_address: 172.28.2.12 }
+    healthcheck:
+      test: ["CMD-SHELL", "echo > /dev/tcp/172.28.2.12/5701"]
+      interval: 10s
+      start_period: 20s
+
+  hz3:
+    <<: *membre
+    container_name: hz3
+    hostname: hz3
+    volumes:
+      - ./conf/hazelcast-durci.yaml:/etc/hazelcast/hazelcast.yaml:ro,z
+    networks:
+      hz-membres: { ipv4_address: 172.28.1.13, aliases: [hz3-membre] }
+      hz-clients: { ipv4_address: 172.28.2.13 }
+    healthcheck:
+      test: ["CMD-SHELL", "echo > /dev/tcp/172.28.2.13/5701"]
+      interval: 10s
+      start_period: 20s
+
+  # L'intrus n'a accès qu'au réseau des clients, avec la configuration d'origine
+  hz-intrus:
+    <<: *membre
+    profiles: [intrus]
+    container_name: hz-intrus
+    hostname: hz-intrus
+    volumes:
+      - ./conf/hazelcast.yaml:/etc/hazelcast/hazelcast.yaml:ro,z
+    networks:
+      hz-clients: { ipv4_address: 172.28.2.66 }
+
+  mancenter:
+    image: formation/mancenter:5.12.1
+    container_name: mancenter
+    hostname: mancenter
+    restart: "no"
+    ports: ["8080:8080"]
+    environment:
+      TZ: Europe/Paris
+      MC_INIT_CMD: "conf cluster add --lenient=true -cn=formation -ma=hz1:5701,hz2:5701,hz3:5701"
+      MC_ADMIN_USER: admin
+      MC_ADMIN_PASSWORD: "${MC_ADMIN_MDP:-Formation2027!}"
+    volumes:
+      - mc-data:/data
+    networks:
+      hz-clients: { ipv4_address: 172.28.2.20 }
+
+  toolbox:
+    image: formation/toolbox:latest
+    container_name: toolbox-hz
+    hostname: toolbox-hz
+    environment:
+      TZ: Europe/Paris
+      HZ_CLUSTER: formation
+      HZ_ADRESSE: hz1:5701
+      HZ_ADRESSES: hz1:5701,hz2:5701,hz3:5701
+    volumes:
+      - ..:/formation:z
+    networks:
+      hz-clients: { ipv4_address: 172.28.2.30 }
+
+networks:
+  hz-membres:
+    name: hz-membres
+    internal: true
+    ipam:
+      config: [{ subnet: 172.28.1.0/24 }]
+  hz-clients:
+    name: hz-clients
+    ipam:
+      config: [{ subnet: 172.28.2.0/24 }]
+
+volumes:
+  mc-data:

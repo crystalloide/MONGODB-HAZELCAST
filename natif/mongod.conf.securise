@@ -1,0 +1,32 @@
+# /etc/mongod.conf de l'instance native à la fin du jour 1 (référence des TP 2 à 4).
+# Comparer avec le fichier installé par le RPM : diff /etc/mongod.conf natif/mongod.conf.securise
+
+systemLog:
+  destination: file
+  logAppend: true
+  path: /var/log/mongodb/mongod.log
+
+storage:
+  dbPath: /data/mongo                    # déplacé au TP 2 (contexte SELinux mongod_var_lib_t)
+  wiredTiger:
+    engineConfig:
+      cacheSizeGB: 1
+
+processManagement:
+  timeZoneInfo: /usr/share/zoneinfo
+
+net:
+  port: 27017
+  bindIp: 127.0.0.1,172.x.y.z             # IP de la VM (adapter) ; jamais bindIpAll sans pare-feu
+  tls:
+    mode: requireTLS
+    certificateKeyFile: /etc/mongodb/tls/vm.pem
+    CAFile: /etc/mongodb/tls/ca.pem
+    allowConnectionsWithoutCertificates: true
+
+security:
+  authorization: enabled
+
+operationProfiling:
+  mode: slowOp
+  slowOpThresholdMs: 100

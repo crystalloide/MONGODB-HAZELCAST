@@ -1,0 +1,9 @@
+#!/bin/bash
+# Prépare la toolbox puis exécute la commande demandée (par défaut : sleep infinity).
+# Crée la configuration CLC « default » à partir de HZ_CLUSTER et HZ_ADRESSE.
+if [ -n "${HZ_CLUSTER:-}" ]; then
+    clc config add default "cluster.name=${HZ_CLUSTER}" \
+        "cluster.address=${HZ_ADRESSE:-hz1:5701}" >/dev/null 2>&1 \
+        && echo "init-toolbox : configuration CLC « default » -> ${HZ_CLUSTER} @ ${HZ_ADRESSE:-hz1:5701}"
+fi
+exec "$@"

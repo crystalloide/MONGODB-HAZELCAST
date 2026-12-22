@@ -1,0 +1,12 @@
+# TP 15 : limite mémoire des conteneurs inférieure au besoin de la JVM.
+#   HZ_LIMITE=400m docker compose -f compose.yaml -f compose.tp15-limite.yaml up -d hz1 hz2 hz3
+# Puis, pour appliquer la méthode de dimensionnement (tas ≈ 75 % de la limite) :
+#   HZ_LIMITE=700m HZ_XMX=512m docker compose -f compose.yaml -f compose.tp15-limite.yaml up -d hz1 hz2 hz3
+x-java: &java
+  JAVA_OPTS: >-
+    -Xms${HZ_XMX:-512m} -Xmx${HZ_XMX:-512m} -XX:+UseG1GC
+    -Xlog:gc*:file=/var/log/hazelcast/gc.log:time,uptime,level,tags:filesize=20m,filecount=5
+services:
+  hz1: { environment: *java, mem_limit: "${HZ_LIMITE:-400m}", memswap_limit: "${HZ_LIMITE:-400m}" }
+  hz2: { environment: *java, mem_limit: "${HZ_LIMITE:-400m}", memswap_limit: "${HZ_LIMITE:-400m}" }
+  hz3: { environment: *java, mem_limit: "${HZ_LIMITE:-400m}", memswap_limit: "${HZ_LIMITE:-400m}" }

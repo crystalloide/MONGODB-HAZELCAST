@@ -1,0 +1,5 @@
+# Panne h1 : hz3 démarré avec un autre nom de cluster (variable d'environnement oubliée)
+services:
+  hz3:
+    environment:
+      HZ_CLUSTERNAME: formation-recette

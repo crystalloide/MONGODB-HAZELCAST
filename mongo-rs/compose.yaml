@@ -1,0 +1,115 @@
+# Stack mongo-rs : Replica Set rs0 sécurisé (keyFile + TLS + autorisation), TP 6 à 11.
+#   docker compose up -d                 mongo1, mongo2, mongo3 et la toolbox
+#   docker compose --profile extra up -d mongo4     4e membre (TP 8)
+#   docker compose --profile appli up -d appli      application simulée (TP 10 et 11)
+# Prérequis : bin/generer-keyfile.sh et bin/generer-certificats.sh
+# Version d'un membre : MONGO1_VERSION=8.3.19 docker compose up -d mongo1
+name: mongo-rs
+
+x-mongod: &mongod
+  restart: "no"
+  ulimits:
+    nofile: { soft: 64000, hard: 64000 }
+  networks: [mongo-reseau]
+  environment:
+    TZ: Europe/Paris
+  healthcheck:
+    test: ["CMD", "mongosh", "--quiet", "--tls", "--tlsCAFile", "/run/mongo-secrets/ca.pem",
+           "--host", "localhost", "--eval", "db.adminCommand({ ping: 1 }).ok"]
+    interval: 10s
+    timeout: 5s
+    retries: 6
+    start_period: 30s
+
+services:
+  mongo1:
+    <<: *mongod
+    image: formation/mongodb:${MONGO1_VERSION:-8.3.13}
+    container_name: mongo1
+    hostname: mongo1
+    ports: ["27017:27017"]
+    volumes:
+      - ./conf/mongod.conf:/etc/mongod.conf:ro,z
+      - ../secrets/keyfile:/secrets/keyfile:ro,z
+      - ../secrets/tls/ca.pem:/secrets/ca.pem:ro,z
+      - ../secrets/tls/mongo1.pem:/secrets/server.pem:ro,z
+      - mongo1-data:/var/lib/mongo
+
+  mongo2:
+    <<: *mongod
+    image: formation/mongodb:${MONGO2_VERSION:-8.3.13}
+    container_name: mongo2
+    hostname: mongo2
+    ports: ["27018:27017"]
+    volumes:
+      - ./conf/mongod.conf:/etc/mongod.conf:ro,z
+      - ../secrets/keyfile:/secrets/keyfile:ro,z
+      - ../secrets/tls/ca.pem:/secrets/ca.pem:ro,z
+      - ../secrets/tls/mongo2.pem:/secrets/server.pem:ro,z
+      - mongo2-data:/var/lib/mongo
+
+  mongo3:
+    <<: *mongod
+    image: formation/mongodb:${MONGO3_VERSION:-8.3.13}
+    container_name: mongo3
+    hostname: mongo3
+    ports: ["27019:27017"]
+    volumes:
+      - ./conf/mongod.conf:/etc/mongod.conf:ro,z
+      - ../secrets/keyfile:/secrets/keyfile:ro,z
+      - ../secrets/tls/ca.pem:/secrets/ca.pem:ro,z
+      - ../secrets/tls/mongo3.pem:/secrets/server.pem:ro,z
+      - mongo3-data:/var/lib/mongo
+
+  mongo4:
+    <<: *mongod
+    profiles: [extra]
+    image: formation/mongodb:${MONGO4_VERSION:-8.3.13}
+    container_name: mongo4
+    hostname: mongo4
+    ports: ["27020:27017"]
+    volumes:
+      - ./conf/mongod.conf:/etc/mongod.conf:ro,z
+      - ../secrets/keyfile:/secrets/keyfile:ro,z
+      - ../secrets/tls/ca.pem:/secrets/ca.pem:ro,z
+      - ../secrets/tls/mongo4.pem:/secrets/server.pem:ro,z
+      - mongo4-data:/var/lib/mongo
+
+  # Poste d'administration : mongosh, mongodump/mongorestore, mongostat, scripts du dépôt (/formation)
+  toolbox:
+    image: formation/toolbox:latest
+    container_name: toolbox-mongo
+    hostname: toolbox-mongo
+    networks: [mongo-reseau]
+    environment:
+      TZ: Europe/Paris
+      MONGO_ADMIN: admin
+      MONGO_ADMIN_MDP: ${MONGO_ADMIN_MDP:-Formation2027}
+    volumes:
+      - ..:/formation:z
+
+  # Application simulée, connectée comme Axway Fusion avec son propre compte
+  appli:
+    profiles: [appli]
+    image: formation/toolbox:latest
+    container_name: appli-fusion
+    hostname: appli-fusion
+    networks: [mongo-reseau]
+    environment:
+      TZ: Europe/Paris
+      APP_URI: "mongodb://fusion:${FUSION_MDP:-Fusion2027}@mongo1:27017,mongo2:27017,mongo3:27017/supervision?replicaSet=rs0&authSource=admin&tls=true&tlsCAFile=/formation/secrets/tls/ca.pem"
+      PAUSE_MS: "200"
+    command: ["bash", "-c", "exec mongosh --quiet \"$$APP_URI\" /formation/mongo/ecriture-continue.js"]
+    volumes:
+      - ..:/formation:ro,z
+    restart: unless-stopped
+
+networks:
+  mongo-reseau:
+    name: mongo-reseau
+
+volumes:
+  mongo1-data:
+  mongo2-data:
+  mongo3-data:
+  mongo4-data:

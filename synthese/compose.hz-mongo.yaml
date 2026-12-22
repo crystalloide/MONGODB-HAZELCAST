@@ -1,0 +1,30 @@
+# TP 19 (optionnel) : Hazelcast SQL sur MongoDB.
+# Surcharge de la stack hz-cluster : les membres rejoignent aussi le réseau mongo-reseau,
+# chargent le connecteur MongoDB et font confiance à la CA de la formation.
+# Prérequis : stack mongo-rs démarrée et initialisée, puis synthese/preparer-connecteur.sh
+# Lancement (depuis hz-cluster/) :
+#   docker compose -f compose.yaml -f ../synthese/compose.hz-mongo.yaml up -d --force-recreate
+x-java: &java
+  JAVA_OPTS: >-
+    -Xms512m -Xmx512m -XX:+UseG1GC
+    -Xlog:gc*:file=/var/log/hazelcast/gc.log:time,uptime,level,tags:filesize=20m,filecount=5
+    -Djavax.net.ssl.trustStore=/etc/hazelcast/truststore.p12
+    -Djavax.net.ssl.trustStorePassword=formation
+    -Djavax.net.ssl.trustStoreType=PKCS12
+
+x-volumes-synthese: &vol
+  - ../synthese/user-lib:/opt/hazelcast/bin/user-lib:ro,z
+  - ../secrets/truststore.p12:/etc/hazelcast/truststore.p12:ro,z
+
+services:
+  hz1: { environment: *java, networks: [hz-reseau, mongo-reseau], volumes: *vol }
+  hz2: { environment: *java, networks: [hz-reseau, mongo-reseau], volumes: *vol }
+  hz3: { environment: *java, networks: [hz-reseau, mongo-reseau], volumes: *vol }
+  # Les membres ont deux adresses : clients et Management Center doivent joindre l'une ou l'autre
+  mancenter: { networks: [hz-reseau, mongo-reseau] }
+  toolbox: { networks: [hz-reseau, mongo-reseau] }
+
+networks:
+  mongo-reseau:
+    name: mongo-reseau
+    external: true

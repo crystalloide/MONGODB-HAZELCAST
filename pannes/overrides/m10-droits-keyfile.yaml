@@ -1,0 +1,5 @@
+# Panne m10 : keyFile lisible par tous sur mongo2
+services:
+  mongo2:
+    environment:
+      KEYFILE_MODE: "0644"

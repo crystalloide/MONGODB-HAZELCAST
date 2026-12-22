@@ -1,0 +1,63 @@
+# Configuration des membres hz1, hz2 et hz3 (TP 13 à 16 et 18).
+# Montée en lecture seule dans /etc/hazelcast/hazelcast.yaml (variable HAZELCAST_CONFIG).
+# Après modification : docker compose up -d --force-recreate hz1 hz2 hz3
+# Toute valeur peut être surchargée par variable d'environnement :
+# HZ_CLUSTERNAME, HZ_NETWORK_PORT_PORT, etc.
+hazelcast:
+  cluster-name: formation
+
+  properties:
+    hazelcast.phone.home.enabled: false        # pas d'envoi de statistiques à Hazelcast
+    hazelcast.max.no.heartbeat.seconds: 15     # 60 s par défaut : raccourci pour les TP
+    hazelcast.merge.first.run.delay.seconds: 30
+    hazelcast.merge.next.run.delay.seconds: 30
+
+  network:
+    port:
+      port: 5701
+      auto-increment: false
+    join:
+      auto-detection:
+        enabled: false
+      multicast:
+        enabled: false
+      tcp-ip:
+        enabled: true
+        member-list:
+          - hz1:5701
+          - hz2:5701
+          - hz3:5701
+    rest-api:
+      enabled: false
+
+  jet:
+    enabled: true          # nécessaire au moteur SQL (TP 14 et 19)
+
+  split-brain-protection:
+    protection-2-membres:
+      enabled: true
+      minimum-cluster-size: 2
+      protect-on: READ_WRITE
+
+  map:
+    default:
+      backup-count: 1
+    # Sessions : expiration et éviction (TP 14)
+    sessions:
+      backup-count: 1
+      time-to-live-seconds: 60
+      eviction:
+        eviction-policy: LRU
+        max-size-policy: PER_NODE
+        size: 10000
+    # Commandes : refusées si le cluster compte moins de 2 membres (TP 16)
+    commandes:
+      backup-count: 1
+      split-brain-protection-ref: protection-2-membres
+      merge-policy:
+        class-name: com.hazelcast.spi.merge.PutIfAbsentMergePolicy
+
+  queue:
+    evenements:
+      backup-count: 1
+      max-size: 100000

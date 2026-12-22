@@ -1,0 +1,103 @@
+# Stack hz-cluster : 3 membres Hazelcast 5.6.0, Management Center et toolbox (TP 13 à 18).
+#   docker compose up -d
+#   docker compose --profile intrus up -d hz-intrus     membre « intrus » (TP 17)
+# Management Center : http://<IP de la VM>:8080  (admin / Formation2027!)
+name: hz-cluster
+
+x-membre: &membre
+  image: formation/hazelcast:5.6.0
+  restart: "no"
+  networks: [hz-reseau]
+  healthcheck:
+    test: ["CMD-SHELL", "echo > /dev/tcp/$$(hostname -i | cut -d' ' -f1)/5701"]
+    interval: 10s
+    timeout: 3s
+    retries: 6
+    start_period: 20s
+
+x-env-membre: &env-membre
+  TZ: Europe/Paris
+  # Réglages JVM gardés par le client dans Axway Fusion : tas fixe (Xms = Xmx) et G1
+  JAVA_OPTS: >-
+    -Xms512m -Xmx512m -XX:+UseG1GC
+    -Xlog:gc*:file=/var/log/hazelcast/gc.log:time,uptime,level,tags:filesize=20m,filecount=5
+
+services:
+  hz1:
+    <<: *membre
+    container_name: hz1
+    hostname: hz1
+    environment: *env-membre
+    volumes:
+      - ./conf/hazelcast.yaml:/etc/hazelcast/hazelcast.yaml:ro,z
+      - hz1-logs:/var/log/hazelcast
+
+  hz2:
+    <<: *membre
+    container_name: hz2
+    hostname: hz2
+    environment: *env-membre
+    volumes:
+      - ./conf/hazelcast.yaml:/etc/hazelcast/hazelcast.yaml:ro,z
+      - hz2-logs:/var/log/hazelcast
+
+  hz3:
+    <<: *membre
+    container_name: hz3
+    hostname: hz3
+    environment: *env-membre
+    volumes:
+      - ./conf/hazelcast.yaml:/etc/hazelcast/hazelcast.yaml:ro,z
+      - hz3-logs:/var/log/hazelcast
+
+  # Membre non prévu, lancé avec la même configuration (TP 17)
+  hz-intrus:
+    <<: *membre
+    profiles: [intrus]
+    container_name: hz-intrus
+    hostname: hz-intrus
+    environment: *env-membre
+    volumes:
+      - ./conf/hazelcast.yaml:/etc/hazelcast/hazelcast.yaml:ro,z
+
+  mancenter:
+    image: formation/mancenter:5.12.1
+    container_name: mancenter
+    hostname: mancenter
+    restart: "no"
+    networks: [hz-reseau]
+    ports: ["8080:8080"]
+    environment:
+      TZ: Europe/Paris
+      MC_INIT_CMD: "conf cluster add --lenient=true -cn=formation -ma=hz1:5701,hz2:5701,hz3:5701"
+      MC_ADMIN_USER: admin
+      MC_ADMIN_PASSWORD: "${MC_ADMIN_MDP:-Formation2027!}"
+    volumes:
+      - mc-data:/data
+
+  # Poste d'administration : CLC (configuration « default »), client de charge, journaux GC
+  toolbox:
+    image: formation/toolbox:latest
+    container_name: toolbox-hz
+    hostname: toolbox-hz
+    networks: [hz-reseau]
+    environment:
+      TZ: Europe/Paris
+      HZ_CLUSTER: formation
+      HZ_ADRESSE: hz1:5701
+      HZ_ADRESSES: hz1:5701,hz2:5701,hz3:5701
+    volumes:
+      - ..:/formation:z
+      - hz1-logs:/journaux/hz1:ro
+      - hz2-logs:/journaux/hz2:ro
+      - hz3-logs:/journaux/hz3:ro
+
+networks:
+  hz-reseau:
+    name: hz-reseau
+
+volumes:
+  hz1-logs:
+  hz2-logs:
+  hz3-logs:
+  mc-data:
