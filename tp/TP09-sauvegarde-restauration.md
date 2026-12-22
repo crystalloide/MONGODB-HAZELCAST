@@ -101,8 +101,7 @@ docker exec toolbox-mongo mongomembre mongo3 --eval 'printjson(db.fsyncLock())'
 ```bash
 # Copie du volume pendant le verrou (l'équivalent d'un instantané)
 mkdir -p $LAB/sauvegardes
-docker run --rm -v mongo-rs_mongo3-data:/donnees:ro -v $LAB/sauvegardes:/sauvegardes:z formation/rocky-base:10.3 \
-       tar czf /sauvegardes/mongo3-instantane.tgz -C /donnees .
+docker run --rm -v mongo-rs_mongo3-data:/donnees:ro -v $LAB/sauvegardes:/sauvegardes:z formation/rocky-base:10.3 tar czf /sauvegardes/mongo3-instantane.tgz -C /donnees .
 ls -lh $LAB/sauvegardes/
 
 docker exec toolbox-mongo mongors --eval 'rs.printSecondaryReplicationInfo()'    # mongo3 prend du retard

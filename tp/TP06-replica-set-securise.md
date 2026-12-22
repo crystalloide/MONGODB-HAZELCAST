@@ -113,8 +113,7 @@ exit
 mongomembre mongo3 --eval 'db.getMongo().setReadPref("secondary"); db.getSiblingDB("supervision").essais.find().toArray()'
 
 # Sans compte, un secondaire refuse aussi les lectures : l'exception localhost est fermée partout
-mongosh --quiet "mongodb://mongo2:27017/?tls=true&tlsCAFile=/formation/secrets/tls/ca.pem&directConnection=true" \
-        --eval 'db.adminCommand({ listDatabases: 1 })'
+mongosh --quiet "mongodb://mongo2:27017/?tls=true&tlsCAFile=/formation/secrets/tls/ca.pem&directConnection=true" --eval 'db.adminCommand({ listDatabases: 1 })'
 ```
 
 ## 7. Charger le jeu de données dans le Replica Set
@@ -124,8 +123,7 @@ Toujours dans la toolbox :
 ```bash
 cd /formation
 [ -f datasets/journal-activite.ndjson ] || python3 datasets/generer-journal.py 100000
-mongoimport --uri "$(MONGO_UTILISATEUR=fusion MONGO_MDP=Fusion2027 uri-rs)" \
-            --db supervision --collection activites --file datasets/journal-activite.ndjson
+mongoimport --uri "$(MONGO_UTILISATEUR=fusion MONGO_MDP=Fusion2027 uri-rs)" --db supervision --collection activites --file datasets/journal-activite.ndjson
 mongors --eval 'db.getSiblingDB("supervision").activites.createIndex({ flux: 1, statut: 1, horodatage: -1 })'
 mongors --eval 'db.getSiblingDB("supervision").activites.countDocuments()'
 exit

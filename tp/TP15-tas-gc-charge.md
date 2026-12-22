@@ -109,10 +109,8 @@ docker inspect -f '{{.Name}} {{.State.Status}} OOMKilled={{.State.OOMKilled}}' h
 Plutôt que Xmx fixe, la JVM peut calculer son tas d'après la limite du conteneur :
 
 ```bash
-docker run --rm -m 700m --entrypoint java formation/hazelcast:5.6.0 \
-       -XX:MaxRAMPercentage=75 -XX:+PrintFlagsFinal -version | grep -E ' MaxHeapSize| InitialHeapSize'
-docker run --rm -m 700m --entrypoint java formation/hazelcast:5.6.0 \
-       -XX:+PrintFlagsFinal -version | grep ' MaxHeapSize'          # défaut : 25 % de la limite
+docker run --rm -m 700m --entrypoint java formation/hazelcast:5.6.0 -XX:MaxRAMPercentage=75 -XX:+PrintFlagsFinal -version | grep -E ' MaxHeapSize| InitialHeapSize'
+docker run --rm -m 700m --entrypoint java formation/hazelcast:5.6.0 -XX:+PrintFlagsFinal -version | grep ' MaxHeapSize'          # défaut : 25 % de la limite
 ```
 
 Sans aucun réglage, la JVM ne prend que 25 % de la limite du conteneur. L'image officielle de

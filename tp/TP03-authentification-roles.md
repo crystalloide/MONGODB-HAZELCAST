@@ -87,21 +87,16 @@ db.getUsers().users.map(u => ({ user: u.user, roles: u.roles }))
 
 ```bash
 # fusion écrit dans sa base...
-mongosh "mongodb://fusion:Fusion2027@localhost/supervision?authSource=admin" --quiet \
-  --eval 'db.activites.insertOne({ flux: "TEST", statut: "OK", horodatage: new Date() })'
+mongosh "mongodb://fusion:Fusion2027@localhost/supervision?authSource=admin" --quiet --eval 'db.activites.insertOne({ flux: "TEST", statut: "OK", horodatage: new Date() })'
 # ... mais ne lit pas une autre base
-mongosh "mongodb://fusion:Fusion2027@localhost/admin?authSource=admin" --quiet \
-  --eval 'db.system.users.find().toArray()'
+mongosh "mongodb://fusion:Fusion2027@localhost/admin?authSource=admin" --quiet --eval 'db.system.users.find().toArray()'
 
 # monitoring voit les métriques, pas les données
-mongosh "mongodb://monitoring:Monitoring2027@localhost/?authSource=admin" --quiet \
-  --eval 'db.serverStatus().connections'
-mongosh "mongodb://monitoring:Monitoring2027@localhost/supervision?authSource=admin" --quiet \
-  --eval 'db.activites.findOne()'
+mongosh "mongodb://monitoring:Monitoring2027@localhost/?authSource=admin" --quiet --eval 'db.serverStatus().connections'
+mongosh "mongodb://monitoring:Monitoring2027@localhost/supervision?authSource=admin" --quiet --eval 'db.activites.findOne()'
 
 # auditeur lit activites, n'écrit pas
-mongosh "mongodb://auditeur:Auditeur2027@localhost/supervision?authSource=admin" --quiet \
-  --eval 'printjson(db.activites.findOne()); db.activites.insertOne({ x: 1 })'
+mongosh "mongodb://auditeur:Auditeur2027@localhost/supervision?authSource=admin" --quiet --eval 'printjson(db.activites.findOne()); db.activites.insertOne({ x: 1 })'
 ```
 
 Noter pour chaque commande : accepté ou refusé, et le code d'erreur (`Unauthorized`, code 13).
@@ -118,8 +113,7 @@ connexion (`supervision`), alors que le compte est défini dans `admin`.
 Côté serveur :
 
 ```bash
-sudo jq -c 'select(.c == "ACCESS") | {t: .t["$date"], msg: .msg, user: .attr.principalName, db: .attr.authenticationDatabase, err: .attr.error}' \
-  /var/log/mongodb/mongod.log | tail -5
+sudo jq -c 'select(.c == "ACCESS") | {t: .t["$date"], msg: .msg, user: .attr.principalName, db: .attr.authenticationDatabase, err: .attr.error}' /var/log/mongodb/mongod.log | tail -5
 ```
 
 Le journal indique la base d'authentification utilisée : le diagnostic se fait en quelques secondes.

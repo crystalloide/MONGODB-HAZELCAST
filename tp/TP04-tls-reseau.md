@@ -65,9 +65,7 @@ sudo ss -ltn | grep 27017                   # 127.0.0.1 et l'IP de la VM
 
 ```bash
 H=$(hostname -I | awk '{print $1}')        # l'IP figure dans les SAN du certificat
-mongosh --tls --tlsCAFile /etc/mongodb/tls/ca.pem --host $H \
-        -u admin -p Formation2027 --authenticationDatabase admin \
-        --quiet --eval 'db.adminCommand({ connectionStatus: 1 }).authInfo.authenticatedUsers'
+mongosh --tls --tlsCAFile /etc/mongodb/tls/ca.pem --host $H -u admin -p Formation2027 --authenticationDatabase admin --quiet --eval 'db.adminCommand({ connectionStatus: 1 }).authInfo.authenticatedUsers'
 ```
 
 Pour éviter de répéter les options, un fichier `~/.mongoshrc.js` ne suffit pas (il s'exécute après
@@ -95,16 +93,14 @@ mongosh --tls --tlsCAFile /etc/pki/tls/certs/ca-bundle.crt --host $H --quiet --e
 mongosh --tls --tlsCAFile /etc/mongodb/tls/ca.pem --host localhost.localdomain --quiet --eval 'db.version()'
 
 # d. Désactiver la vérification du nom (à ne jamais faire en production)
-mongosh --tls --tlsCAFile /etc/mongodb/tls/ca.pem --tlsAllowInvalidHostnames --host localhost.localdomain \
-        -u admin -p Formation2027 --authenticationDatabase admin --quiet --eval 'db.version()'
+mongosh --tls --tlsCAFile /etc/mongodb/tls/ca.pem --tlsAllowInvalidHostnames --host localhost.localdomain -u admin -p Formation2027 --authenticationDatabase admin --quiet --eval 'db.version()'
 ```
 
 Bonus : connexion avec le certificat client (présenté, vérifié, mais l'authentification reste par
 mot de passe) :
 
 ```bash
-mongosh --tls --tlsCAFile /etc/mongodb/tls/ca.pem --tlsCertificateKeyFile $LAB/secrets/tls/client.pem \
-        --host $H -u admin -p Formation2027 --authenticationDatabase admin --quiet --eval 'db.version()'
+mongosh --tls --tlsCAFile /etc/mongodb/tls/ca.pem --tlsCertificateKeyFile $LAB/secrets/tls/client.pem --host $H -u admin -p Formation2027 --authenticationDatabase admin --quiet --eval 'db.version()'
 ```
 
 ## 6. Restreindre le pare-feu au poste Windows

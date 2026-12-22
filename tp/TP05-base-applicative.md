@@ -20,8 +20,7 @@ python3 datasets/generer-journal.py 100000
 head -2 datasets/journal-activite.ndjson | jq .
 
 IP=$(hostname -I | awk '{print $1}')
-mongoimport --uri "mongodb://fusion:Fusion2027@${IP}:27017/supervision?authSource=admin&tls=true&tlsCAFile=/etc/mongodb/tls/ca.pem" \
-            --collection activites --file datasets/journal-activite.ndjson --numInsertionWorkers 2
+mongoimport --uri "mongodb://fusion:Fusion2027@${IP}:27017/supervision?authSource=admin&tls=true&tlsCAFile=/etc/mongodb/tls/ca.pem" --collection activites --file datasets/journal-activite.ndjson --numInsertionWorkers 2
 ```
 
 Chaque document représente l'exécution d'un flux : horodatage, flux, partenaire, protocole, nœud,

@@ -18,8 +18,7 @@ que la plateforme cache : la JVM, ses options et la configuration du membre.
 sudo dnf install -y java-21-openjdk-headless
 java -version
 
-sudo curl -fsSL -o /etc/yum.repos.d/hazelcast-rpm-stable.repo \
-     https://repository.hazelcast.com/rpm/stable/hazelcast-rpm-stable.repo
+sudo curl -fsSL -o /etc/yum.repos.d/hazelcast-rpm-stable.repo https://repository.hazelcast.com/rpm/stable/hazelcast-rpm-stable.repo
 cat /etc/yum.repos.d/hazelcast-rpm-stable.repo
 dnf list --showduplicates hazelcast | tail -5
 sudo dnf install -y hazelcast-5.6.0

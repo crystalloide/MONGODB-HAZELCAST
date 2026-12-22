@@ -88,10 +88,8 @@ docker compose start mongo3
 
 ```bash
 docker exec -it toolbox-mongo bash
-mongosh --quiet "$(uri-rs)&readPreference=secondaryPreferred" \
-        --eval 'db.getSiblingDB("supervision").activites.find({ flux: "PAIE" }).limit(1).explain().serverInfo.host'
-mongosh --quiet "$(uri-rs)" \
-        --eval 'db.getSiblingDB("supervision").activites.find({ flux: "PAIE" }).limit(1).explain().serverInfo.host'
+mongosh --quiet "$(uri-rs)&readPreference=secondaryPreferred" --eval 'db.getSiblingDB("supervision").activites.find({ flux: "PAIE" }).limit(1).explain().serverInfo.host'
+mongosh --quiet "$(uri-rs)" --eval 'db.getSiblingDB("supervision").activites.find({ flux: "PAIE" }).limit(1).explain().serverInfo.host'
 exit
 ```
 
